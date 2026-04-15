@@ -1,6 +1,7 @@
 import argparse
 import json
 from pathlib import Path
+from typing import List
 
 from arxiv_to_prompt import process_latex_source
 
@@ -13,27 +14,29 @@ def parse_args() -> argparse.Namespace:
     )
     return parser.parse_args()
 
-def handle_text(item) -> str:
+def handle_text(item) -> List[str]:
     assert item["type"] == "text"
 
-    return item["data"]
+    return [item["data"]]
 
-def handle_file(item) -> str:
+def handle_file(item) -> List[str]:
     assert item["type"] == "file"
 
     filepath = base_path / "asset" / item["data"]
     with open(filepath, "r") as f:
-        return f.read()
+        data = f.read()
+    
+    return [f"Here is {item['desc']}", data]
 
-def handle_latex_folder(item) -> str:
+def handle_latex_folder(item) -> List[str]:
     assert item["type"] == "latex_folder"
 
     folderpath = base_path / item["data"]
-    latex_source = process_latex_source(local_folder=folderpath)
-    
-    assert latex_source
+    data = process_latex_source(local_folder=folderpath, keep_comments=False)
 
-    return latex_source
+    assert data
+
+    return [f"Here is {item['desc']}", data]
 
 
 def main() -> None:
@@ -52,7 +55,7 @@ def main() -> None:
                 v = handle_latex_folder(item)
             case _:
                 raise NotImplementedError(f"Unsupported type: {item['type']}")
-        result_list.append(v)
+        result_list.append('\n'.join(v))
     
     result = "\n".join(result_list)
     print(result)
