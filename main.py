@@ -1,6 +1,7 @@
 import argparse
 import json
 from pathlib import Path
+import re
 from typing import List
 
 from arxiv_to_prompt import process_latex_source
@@ -25,8 +26,13 @@ def handle_file(item) -> List[str]:
     filepath = base_path / "asset" / item["data"]
     with open(filepath, "r") as f:
         data = f.read()
-    
+
     return [f"Here is {item['desc']}", data]
+
+
+def merge_blank_lines(text: str) -> str:
+    return re.sub(r"\n{3,}", "\n\n", text)
+
 
 def handle_latex_folder(item) -> List[str]:
     assert item["type"] == "latex_folder"
@@ -36,13 +42,15 @@ def handle_latex_folder(item) -> List[str]:
 
     assert data
 
+    data = merge_blank_lines(data)
+
     return [f"Here is {item['desc']}", data]
 
 
 def main() -> None:
     with open(path, "r") as f:
         data = json.load(f)
-    
+
     result_list = []
 
     for item in data:
@@ -56,9 +64,11 @@ def main() -> None:
             case _:
                 raise NotImplementedError(f"Unsupported type: {item['type']}")
         result_list.append('\n'.join(v))
-    
+
     result = "\n".join(result_list)
-    print(result)
+
+    with open(Path("workdir") / "result.txt", "w") as f:
+        f.write(result)
 
 
 if __name__ == "__main__":
