@@ -15,19 +15,22 @@ def parse_args() -> argparse.Namespace:
     )
     return parser.parse_args()
 
+
 def handle_text(item) -> List[str]:
     assert item["type"] == "text"
 
     return [item["data"]]
 
+
 def handle_file(item) -> List[str]:
     assert item["type"] == "file"
 
     filepath = base_path / "asset" / item["data"]
-    with open(filepath, "r") as f:
+    # print(f"Reading file: {filepath}")
+    with open(filepath, "r", encoding="utf-8") as f:
         data = f.read()
 
-    return [f"Here is {item['desc']}", data]
+    return [f"Here is {item['desc']}.", data]
 
 
 def merge_blank_lines(text: str) -> str:
@@ -44,11 +47,11 @@ def handle_latex_folder(item) -> List[str]:
 
     data = merge_blank_lines(data)
 
-    return [f"Here is {item['desc']}", data]
+    return [f"Here is {item['desc']}.", data]
 
 
 def main() -> None:
-    with open(path, "r") as f:
+    with open(path, "r", encoding="utf-8") as f:
         data = json.load(f)
 
     result_list = []
@@ -63,11 +66,11 @@ def main() -> None:
                 v = handle_latex_folder(item)
             case _:
                 raise NotImplementedError(f"Unsupported type: {item['type']}")
-        result_list.append('\n'.join(v))
+        result_list.append("\n".join(v))
 
-    result = "\n".join(result_list)
+    result = "\n\n".join(result_list)
 
-    with open("result.txt", "w") as f:
+    with open(Path("workdir") / "result.txt", "w", encoding="utf-8") as f:
         f.write(result)
 
 
