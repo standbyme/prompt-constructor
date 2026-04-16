@@ -67,7 +67,7 @@ def main() -> None:
 
     result = "\n".join(result_list)
 
-    with open(Path("workdir") / "result.txt", "w") as f:
+    with open("result.txt", "w") as f:
         f.write(result)
 
 
